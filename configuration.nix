@@ -139,11 +139,28 @@ in
     nix-direnv.enable = true;
   };
 
-  # `nh darwin switch [--update]` from any directory. Scheduled `clean` needs nix.enable,
-  # which Determinate Nix owns here; run `nh clean all --keep-since 14d` by hand instead.
+  # `nh darwin switch [--update]` from any directory. programs.nh.clean needs nix.enable,
+  # which Determinate Nix owns here, so cleanup runs from the daemon below instead.
   programs.nh = {
     enable = true;
     flake = "/private/etc/nix-darwin";
+  };
+
+  # Weekly prune of old generations/gcroots plus GC; launchd catches up after sleep.
+  # Determinate's own GC is off (/etc/determinate/config.json), so this is the only collector.
+  launchd.daemons.nh-clean = {
+    command = "${pkgs.nh}/bin/nh clean all --keep-since 30d --keep-one";
+    # launchd's PATH lacks Determinate's nix, which nh shells out to.
+    path = [ "/nix/var/nix/profiles/default/bin" "/usr/bin" "/bin" ];
+    serviceConfig = {
+      StartCalendarInterval = [ { Weekday = 0; Hour = 3; Minute = 30; } ];
+      # A missed run fires on wake, likely while in use; keep the GC's disk I/O out of the way.
+      ProcessType = "Background";
+      LowPriorityIO = true;
+      LowPriorityBackgroundIO = true;
+      StandardOutPath = "/var/log/nh-clean.log";
+      StandardErrorPath = "/var/log/nh-clean.log";
+    };
   };
 
   programs.zsh = {
