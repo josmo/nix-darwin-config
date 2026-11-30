@@ -13,6 +13,7 @@ and a sandbox for coding agents.
 | `configuration.nix` | The system: nix packages, Homebrew taps/brews/casks, App Store apps, zsh, direnv, Touch ID sudo. |
 | `link-dotfiles.sh` | Run on every switch. Clones the dotfiles repo if missing, then links its dotfiles into `$HOME`. |
 | `sandbox/` | `sandbox` command: run Claude/OpenCode/Antigravity in a microVM with [smolbento](https://github.com/pelotech/smolbento). Optional. Take just the sandbox, the sandbox with this repo, or both with your dotfiles: see [sandbox/README.md](sandbox/README.md#install). |
+| `vpn/` | Split tunnel for macOS L2TP/PPP VPNs: on connect, routes the hosts listed in `~/.config/vpn-routes/<VPN name>` (one per line, kept out of git) through the VPN. Turn off "Send all traffic over VPN connection" for that VPN. |
 | `tools/` | Odds and ends not wired into the system (e.g. a Google Apps Script). |
 
 ## Dotfiles

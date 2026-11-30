@@ -1,0 +1,21 @@
+#!/bin/sh
+# Split tunnel for macOS PPP/L2TP VPNs. pppd runs this as root, with no PATH, when a VPN comes up.
+# Routes each host listed in ~/.config/vpn-routes/<VPN name as shown in System Settings> (home of
+# the user who connected) through the VPN; VPNs without a list are left alone. The lists stay out
+# of git: they name client hosts.
+# shortcut: hosts are resolved once at connect, so reconnect if their IPs change.
+sid=$(/bin/ps -o command= -p "$PPPD_PID" | /usr/bin/sed -n 's/.*serviceid \([^ ]*\).*/\1/p')
+[ -n "$sid" ] || exit 0
+name=$(/usr/sbin/scutil --nc list | /usr/bin/sed -n "s/.* $sid .*\"\([^\"]*\)\".*/\1/p")
+# An empty user or name gives a path that is not a file, so this one check covers both.
+hosts="/Users/$PPPLOGNAME/.config/vpn-routes/$name"
+[ -f "$hosts" ] || exit 0
+
+while read -r host; do
+  # The list is user-writable and we run as root: accept plain hostnames only (no dig options).
+  case $host in '' | '#'* | -* | *[!A-Za-z0-9.-]*) continue ;; esac
+  # dig can return CNAMEs as well as IPs; route only the IPv4 addresses.
+  for ip in $(/usr/bin/dig +short "$host" | /usr/bin/grep -E '^[0-9.]+$'); do
+    /sbin/route -n add -host "$ip" -interface "$1"
+  done
+done <"$hosts"

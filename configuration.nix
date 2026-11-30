@@ -89,7 +89,6 @@ in
     kustomize
     kustomize-sops
     mas
-    mole
     neovim
     nmap
     openconnect
@@ -161,7 +160,7 @@ in
       # 'uninstall': remove formulae/casks/taps not listed in the generated Brewfile ('zap' also purges their data)
       cleanup = "uninstall";
     };
-    taps = [ "gromgit/fuse" ];
+    taps = [ "gromgit/fuse" "hewigovens/tap" ];
     brews = [
       "apm"
       "aws-sso-cli"
@@ -172,6 +171,7 @@ in
       "hf"
       "jenv"
       "mlx-lm"
+      "mole"
       "opencode"
       "virt-manager"
     ];
@@ -192,6 +192,7 @@ in
       "gitup-app"
       "godot"
       "google-chrome"
+      "hewigovens/tap/jayjay"
       "insync"
       "iterm2"
       "jetbrains-toolbox"
