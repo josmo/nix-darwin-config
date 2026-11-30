@@ -149,10 +149,11 @@ in
   # Weekly prune of old generations/gcroots plus GC; launchd catches up after sleep.
   # Determinate's own GC is off (/etc/determinate/config.json), so this is the only collector.
   launchd.daemons.nh-clean = {
-    command = "${pkgs.nh}/bin/nh clean all --keep-since 30d --keep-one";
     # launchd's PATH lacks Determinate's nix, which nh shells out to.
     path = [ "/nix/var/nix/profiles/default/bin" "/usr/bin" "/bin" ];
     serviceConfig = {
+      # Direct exec, not `command`: nix-darwin wraps `command` in /bin/sh, so Background Items showed "sh".
+      ProgramArguments = [ "${pkgs.nh}/bin/nh" "clean" "all" "--keep-since" "30d" "--keep-one" ];
       StartCalendarInterval = [ { Weekday = 0; Hour = 3; Minute = 30; } ];
       # A missed run fires on wake, likely while in use; keep the GC's disk I/O out of the way.
       ProcessType = "Background";
