@@ -125,7 +125,7 @@ Point `dotfiles` in `user.nix` at your dotfiles repo; on every switch, `link-dot
 its files into your home (see [Dotfiles](../README.md#dotfiles)). For the sandbox, the files that
 matter are:
 
-| In the dotfiles repo | What it does | Instead of |
+| In the dotfiles repo, under `home/` | What it does | Instead of |
 |----------------------|--------------|------------|
 | `.sbxenv.yaml` | The [environment](#env-files) every sandbox runs | Copying it from option 1 |
 | `.config/sandbox/kits/agent-config/` | The [agent-config kit](#agent-config). Copied, not linked (`.dotfiles-copy`): kit builds can't follow symlinks. Edits reach `~/` on the next switch | Copying it from option 1 |

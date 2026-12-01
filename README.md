@@ -22,9 +22,10 @@ Dotfiles live in their own repo (set in `user.nix`), not here. On every switch,
 `link-dotfiles.sh`:
 
 1. Clones the repo over HTTPS to `~/<dotfiles.dir>` if it isn't there, then sets the push URL to SSH.
-2. Symlinks every **git-tracked** path starting with `.` to the same path under `$HOME`
-   (e.g. `.config/nvim/init.vim` → `~/.config/nvim/init.vim`). Untracked files are never linked.
-3. Copies instead of linking any path matching a glob in the repo's `.dotfiles-copy`
+2. Symlinks every **git-tracked** path under the repo's `home/` to the same path under `$HOME`
+   (e.g. `home/.config/nvim/init.vim` → `~/.config/nvim/init.vim`). Untracked files and
+   everything outside `home/` (README, CI config) are never linked.
+3. Copies instead of linking any `home/` path matching a glob in the repo's `.dotfiles-copy`
    (for tools that reject symlinks). The repo wins: copies are overwritten each switch.
 4. Removes symlinks whose target was `git rm`'d.
 
@@ -33,8 +34,8 @@ changes deploy on switch and APM-written config the copies overwrote (e.g. openc
 comes back. Offline, it prints a warning and the switch continues.
 
 The checkout path is exported as `$DOTFILES`. To start your own dotfiles repo, create one
-with your dotfiles at the paths they'd have under `$HOME` (`.zshrc`, `.gitconfig`,
-`.config/...`). Never commit credentials (`.npmrc`, `.aws/`, `.kube/`, gh tokens).
+with your dotfiles under `home/` at the paths they'd have under `$HOME` (`home/.zshrc`,
+`home/.gitconfig`, `home/.config/...`). Never commit credentials (`.npmrc`, `.aws/`, `.kube/`, gh tokens).
 Don't want any of this? Set `dotfiles = null;` in `user.nix`.
 
 ## Fork it

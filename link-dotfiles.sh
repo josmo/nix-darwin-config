@@ -13,7 +13,8 @@ if [ ! -d "$DOTFILES/.git" ]; then
   git -C "$DOTFILES" remote set-url --push origin "$DOTFILES_PUSH_URL"
 fi
 
-# Mirror every tracked path starting with a dot to the same path under $HOME.
+# Mirror every tracked path under home/ to the same path under $HOME; the rest of the
+# repo (README, CI, .gitignore) is never linked.
 # Tracked-only, so ignored/untracked files never land. Files are handled one by one,
 # never whole ~/.config/<tool> dirs, so caches stay out of git.
 # Default is a symlink; paths matching a glob in .dotfiles-copy are copied instead
@@ -28,13 +29,14 @@ is_copy() {
   return 1
 }
 
-git -C "$DOTFILES" ls-files | grep '^\.' | grep -vxE '\.gitignore|\.dotfiles-copy' | while read -r f; do
+src="$DOTFILES/home"
+git -C "$src" ls-files | while read -r f; do
   mkdir -p "$HOME/$(dirname "$f")"
   if is_copy "$f"; then
     rm -f "$HOME/$f"  # never cp through a leftover symlink into the repo
-    cp "$DOTFILES/$f" "$HOME/$f"
+    cp "$src/$f" "$HOME/$f"
   else
-    ln -sfn "$DOTFILES/$f" "$HOME/$f"
+    ln -sfn "$src/$f" "$HOME/$f"
   fi
 done
 

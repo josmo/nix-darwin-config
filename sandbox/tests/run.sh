@@ -137,9 +137,9 @@ test_paths_with_spaces() {
 }
 
 test_shared_file_declares_kits() {
-  [ -f "$dot/.sbxenv.yaml" ] || fail "no $dot/.sbxenv.yaml"
+  [ -f "$dot/home/.sbxenv.yaml" ] || fail "no $dot/home/.sbxenv.yaml"
   f=$t/sbxenv.yaml  # without comments
-  grep -v '^[[:space:]]*#' "$dot/.sbxenv.yaml" > "$f"
+  grep -v '^[[:space:]]*#' "$dot/home/.sbxenv.yaml" > "$f"
   # shellcheck disable=SC2016 # a literal ${{ }} reference, as in the file
   for s in 'agent: ${{ env.args.agent }}' 'path: ${{ env.projectDir }}' 'clone: true' \
     'readOnly: true' 'agentKit:' '- ${{ env.args.agentKit }}' \
@@ -222,7 +222,7 @@ test_shipped_notes_generic() {
 # run_kit: run the kit's startup command with HOME=$t/home and AGENT_CONFIG=$stage.
 run_kit() {
   awk '/- command: \|/ { on = 1; next } on && NF && !/^            / { exit } on { sub(/^ {12}/, ""); print }' \
-    "$dot/.config/sandbox/kits/agent-config/agent-config.yaml" > "$t/kit.sh"
+    "$dot/home/.config/sandbox/kits/agent-config/agent-config.yaml" > "$t/kit.sh"
   [ -s "$t/kit.sh" ] || fail "no startup command in agent-config.yaml"
   AGENT_CONFIG=${1-$stage} sh "$t/kit.sh" || fail "kit step exit $?"
 }
