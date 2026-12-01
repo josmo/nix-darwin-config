@@ -38,12 +38,8 @@ Each repo + agent gets one sandbox, created on first use and reused after. The c
 from your last commit; uncommitted changes aren't copied in.
 
 The first run asks `Approve this plan?` (it needs a terminal), and so does a run after any env
-file or its inputs change. A sandbox made before `sandbox` used `~/.sbxenv.yaml` asks once, since
-its plan changes; `bento rm <name>` starts fresh instead. Changes to kits, workspaces or ports only
-reach new sandboxes: `bento rm <name>`, then `sandbox` again.
-
-Sandboxes made by `sandbox` before it used env files aren't found by `bento env run` ("not found
-for this environment"): merge their commits, `bento rm` them, and run `sandbox` again.
+file or its inputs change. Changes to kits, workspaces or ports only reach new sandboxes:
+`bento rm <name>`, then `sandbox` again.
 
 ## Env files
 
@@ -57,8 +53,7 @@ wins: maps merge, lists add up):
 2. `./sbxenv.yaml`: the project's, from the directory you run `sandbox` in. Run it from the
    repo's root: from a subdirectory, that subdirectory is the workspace and the place it looks.
 
-`sandbox` no longer reads `~/.config/sandbox/sbxenv.yaml` or `~/.config/sandbox/agents/*.yaml`:
-move their contents into `~/.sbxenv.yaml`. For an agent from a workload kit, pass the kit:
+For an agent from a workload kit, pass the kit:
 `sandbox --env-arg agentKit=<kit> <agent>`, where `<agent>` is the last part of the kit's name.
 
 Preview what a run would do with `bento env plan --env-arg stage=…`.
@@ -223,8 +218,8 @@ On each launch `sandbox` rebuilds `~/.local/share/sandbox/agent-config/`:
 
 - `AGENTS.md`: [your instructions](#your-instructions), joined.
 - `claude/` and `opencode/`: each agent's `agents` and `commands`. OpenCode's lose `tools:`,
-  `model:` and `color:`, which the sandbox's older OpenCode rejects (they come in Claude's
-  format from APM).
+  `model:` and `color:`, which come in Claude's format from APM. OpenCode (2.4.3) skips an
+  agent with Claude's `tools:` or `model:`.
 
 `sandbox` mounts that folder read-only, at the same path, as a second workspace
 (`additionalWorkspaces` with `readOnly: true` in `~/.sbxenv.yaml`). smolvm enforces it on the
@@ -244,9 +239,7 @@ argument and, on every start:
   kit tips but where Antigravity doesn't look.
 
 A sandbox picks up changed instructions when it next starts, which `sandbox` does when the
-sandbox is stopped (it stops when the agent exits). Sandboxes made with agent-config 2.x had
-their instructions file replaced by a link, which lost the agent's guide and the kit tips: the
-next start puts your instructions back, but `bento rm` and a new sandbox bring back the rest.
+sandbox is stopped (it stops when the agent exits).
 
 It also allows `opencode.ai`, where OpenCode's default model is served.
 

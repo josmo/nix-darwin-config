@@ -42,9 +42,9 @@ stage_dir ~/.claude/agents claude
 stage_dir ~/.claude/commands claude
 stage_dir ~/.config/opencode/agents opencode
 stage_dir ~/.config/opencode/commands opencode
-# APM gives OpenCode the Claude frontmatter. The sandbox's older OpenCode rejects its `tools:` (a
-# list, not a map), `model:` (`sonnet`, not provider/model) and named `color:`s. Without them a
-# subagent gets every tool and the session's model.
+# APM gives OpenCode the Claude frontmatter. OpenCode (still in 2.4.3) skips an agent whose
+# `tools:` is a list, not a map, or whose `model:` is `sonnet`, not provider/model; named `color:`s
+# it rejected before. Without them a subagent gets every tool and the session's model.
 for f in "$stage"/opencode/agents/*.md; do
   [ -e "$f" ] || continue
   awk '/^---$/ { n++ } !(n == 1 && /^(tools|model|color):/)' "$f" > "$f.tmp" && mv "$f.tmp" "$f"

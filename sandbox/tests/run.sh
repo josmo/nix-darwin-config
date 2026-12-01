@@ -245,15 +245,6 @@ test_kit_replaces_its_block() {
   assert_eq "$(cat "$HOME/.claude/CLAUDE.md")" "$(printf 'guide\n\n%s\nnew rules\n%s' "$B" "$E")"
 }
 
-test_kit_replaces_old_link() {
-  kit_stage "rules"
-  mkdir -p "$HOME/.claude"; ln -s "$stage/AGENTS.md" "$HOME/.claude/CLAUDE.md"
-  run_kit
-  [ ! -L "$HOME/.claude/CLAUDE.md" ] || fail "still a link"
-  assert_eq "$(cat "$HOME/.claude/CLAUDE.md")" "$(printf '%s\nrules\n%s' "$B" "$E")"
-  assert_eq "$(cat "$stage/AGENTS.md")" "rules"
-}
-
 test_kit_every_agent_file() {
   kit_stage "rules"
   run_kit
