@@ -43,7 +43,7 @@ in
   '';
   environment.systemPackages = with pkgs; [
     act
-    age
+    rage
     age-plugin-yubikey
     antigravity-cli
     argocd
@@ -153,7 +153,7 @@ in
     path = [ "/nix/var/nix/profiles/default/bin" "/usr/bin" "/bin" ];
     serviceConfig = {
       # Direct exec, not `command`: nix-darwin wraps `command` in /bin/sh, so Background Items showed "sh".
-      ProgramArguments = [ "${pkgs.nh}/bin/nh" "clean" "all" "--keep-since" "30d" "--keep-one" ];
+      ProgramArguments = [ "${pkgs.nh}/bin/nh" "clean" "all" "--keep-since" "7d" "--keep-one" ];
       StartCalendarInterval = [ { Weekday = 0; Hour = 3; Minute = 30; } ];
       # A missed run fires on wake, likely while in use; keep the GC's disk I/O out of the way.
       ProcessType = "Background";
