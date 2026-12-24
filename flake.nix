@@ -29,10 +29,16 @@
       };
       formatter.${user.system} = pkgs.nixfmt;
 
-      # $ nix flake check   Lints every shell script in the repo.
-      checks.${user.system}.shellcheck = pkgs.runCommand "shellcheck" { } ''
-        ${pkgs.shellcheck}/bin/shellcheck ${./link-dotfiles.sh} ${./sandbox/sandbox} ${./sandbox/tests/run.sh} ${./vpn/ip-up}
-        touch $out
-      '';
+      # $ nix flake check   Lints every shell script in the repo and tests link-dotfiles.sh.
+      checks.${user.system} = {
+        shellcheck = pkgs.runCommand "shellcheck" { } ''
+          ${pkgs.shellcheck}/bin/shellcheck ${./link-dotfiles.sh} ${./sandbox/sandbox} ${./sandbox/tests/run.sh} ${./tests/link-dotfiles.sh} ${./vpn/ip-up}
+          touch $out
+        '';
+        link-dotfiles = pkgs.runCommand "link-dotfiles-test" { nativeBuildInputs = [ pkgs.git ]; } ''
+          bash ${./tests/link-dotfiles.sh} ${./link-dotfiles.sh}
+          touch $out
+        '';
+      };
     };
 }

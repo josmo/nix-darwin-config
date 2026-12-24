@@ -40,9 +40,17 @@ git -C "$src" ls-files | while read -r f; do
   fi
 done
 
-# Prune: remove links into the repo whose target no longer exists (file was git rm'd).
-find "$HOME" -maxdepth 1 -type l -lname "$DOTFILES/*" ! -exec test -e {} \; -print -delete
-find "$HOME/.config" -maxdepth 3 -type l -lname "$DOTFILES/*" ! -exec test -e {} \; -print -delete
+# Prune: for each file ever deleted from home/ (in history, or not committed yet), remove its
+# link if it's broken and points into the repo.
+{
+  git -C "$src" log --no-renames --diff-filter=D --name-only --relative --format=
+  git -C "$src" diff --no-renames --diff-filter=D --name-only --relative HEAD
+} | sort -u | while read -r f; do
+  if [ -L "$HOME/$f" ] && [ ! -e "$HOME/$f" ] && [[ $(readlink "$HOME/$f") == "$DOTFILES"/* ]]; then
+    echo "removing stale link $HOME/$f"
+    rm "$HOME/$f"
+  fi
+done
 
 # .zshrc sources this plugin; it is not in nixpkgs (zsh-fzf-tab is a different project).
 plugin="$HOME/.oh-my-zsh/custom/plugins/fzf-tab-completion"

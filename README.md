@@ -9,7 +9,7 @@ and a sandbox for coding agents.
 | Path | What it is |
 |------|------------|
 | `user.nix` | **Who and what machine.** User name, hostname, CPU, dotfiles repo. Edit this first when forking. |
-| `flake.nix` | Inputs (nixpkgs, nix-darwin) and outputs: the system config, `nix fmt`, and a shellcheck `nix flake check`. |
+| `flake.nix` | Inputs (nixpkgs, nix-darwin) and outputs: the system config, `nix fmt`, and `nix flake check` (shellcheck, plus a test of `link-dotfiles.sh`). |
 | `configuration.nix` | The system: nix packages, Homebrew taps/brews/casks, App Store apps, zsh, direnv, Touch ID sudo. |
 | `link-dotfiles.sh` | Run on every switch. Clones the dotfiles repo if missing, then links its dotfiles into `$HOME`. |
 | `sandbox/` | `sandbox` command: run Claude/OpenCode/Antigravity in a microVM with [smolbento](https://github.com/pelotech/smolbento). Optional. Take just the sandbox, the sandbox with this repo, or both with your dotfiles: see [sandbox/README.md](sandbox/README.md#install). |
@@ -66,7 +66,7 @@ Don't want any of this? Set `dotfiles = null;` in `user.nix`.
 ```sh
 nh darwin switch            # apply changes (from any directory)
 nh darwin switch --update   # also update flake.lock
-nix flake check             # eval the config + shellcheck the scripts
+nix flake check             # eval the config, shellcheck the scripts, test link-dotfiles.sh
 nix fmt                     # format .nix files
 nh clean all --keep-since 14d
 ```
