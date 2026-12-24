@@ -13,7 +13,8 @@ name=$(/usr/sbin/scutil --nc list | /usr/bin/sed -n "s/.* $sid .*\"\([^\"]*\)\".
 hosts="/Users/$PPPLOGNAME/.config/vpn-routes/$name"
 [ -f "$hosts" ] || exit 0
 
-while read -r host; do
+# `|| [ -n ... ]`: also take a last line without a newline.
+while read -r host || [ -n "$host" ]; do
   # The list is user-writable and we run as root: accept plain hostnames only (no dig options).
   case $host in '' | '#'* | -* | *[!A-Za-z0-9.-]*) continue ;; esac
   # dig can return CNAMEs as well as IPs; route only the IPv4 addresses.
