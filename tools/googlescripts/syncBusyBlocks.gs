@@ -116,7 +116,7 @@ const CONFIG = {
   // Delay (in ms) between calendar write calls to avoid Google API rate limits
   WRITE_SLEEP_MS: 250,
 
-  // Maximum number of events to create/delete in a single execution across all syncs.
+  // Maximum number of events to create/delete in a single sync run (removeAllSyncedBlocks has no limit).
   MAX_WRITES_PER_RUN: 50,
 
   // Set to true to preview actions in the Execution Log without modifying calendars
@@ -170,7 +170,7 @@ function removeAllSyncedBlocks() {
     const now = new Date();
     const start = addDays(now, -Math.max(CONFIG.PAST_DAYS_TO_CLEAN, 30));
     const end = addDays(now, Math.max(CONFIG.DAYS_IN_FUTURE, 90));
-    const budget = { remaining: CONFIG.MAX_WRITES_PER_RUN };
+    const budget = { remaining: Infinity }; // No next run to finish the job
 
     // Delta-syncing against an empty desired set deletes every managed event
     const busyBlocks = listTaggedEvents(CONFIG.TARGET_CALENDAR_ID, start, end, CONFIG.TAG_VALUE);
@@ -230,15 +230,8 @@ function fetchBusySlotsFromSources(start, syncEnd) {
   const slots = [];
 
   for (const calId of CONFIG.SOURCE_CALENDAR_IDS) {
-    let items;
-    try {
-      items = listEvents(calId, start, syncEnd);
-    } catch (err) {
-      Logger.log(`Warning: Cannot access calendar ${calId}: ${err.message}`);
-      continue;
-    }
-
-    for (const item of items.filter(isBusySourceEvent)) {
+    // A failed read must stop the run: treated as empty, it would delete that calendar's blocks
+    for (const item of listEvents(calId, start, syncEnd).filter(isBusySourceEvent)) {
       slots.push({ start: eventDate(item.start), end: eventDate(item.end) });
     }
   }
