@@ -36,8 +36,12 @@ for f in "$here/sandbox.md" "$instructions"/*.md; do
   awk 'NR == 1 && /^---$/ { fm = 1; next } fm { if (/^---$/) fm = 0; next } 1; END { print "" }' "$f"
 done > "$stage/AGENTS.md"
 # Subagents and commands, in each agent's own format (APM writes both), where they exist.
-# stage_dir DIR AGENT: copy DIR (following symlinks) to $stage/AGENT/.
-stage_dir() { if [ -d "$1" ]; then mkdir -p "$stage/$2" && cp -RL "$1" "$stage/$2/"; fi; }
+# stage_dir DIR AGENT: copy DIR (following symlinks) to $stage/AGENT/. A broken link only warns.
+stage_dir() {
+  [ -d "$1" ] || return 0
+  mkdir -p "$stage/$2"
+  cp -RL "$1" "$stage/$2/" || echo "sandbox: some files in $1 were not copied" >&2
+}
 stage_dir ~/.claude/agents claude
 stage_dir ~/.claude/commands claude
 stage_dir ~/.config/opencode/agents opencode

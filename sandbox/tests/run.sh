@@ -200,6 +200,16 @@ test_claude_only_agents() {
   [ ! -e "$stage/opencode" ] || fail "opencode staged without a source"
 }
 
+test_broken_agent_link_only_warns() {
+  mkdir -p "$HOME/.claude/agents"
+  ln -s "$t/gone.md" "$HOME/.claude/agents/a.md"
+  echo x > "$HOME/.claude/agents/x.md"
+  run_sandbox claude || fail "exit $?: $(cat "$t/err")"
+  assert_contains "$t/err" "some files in $HOME/.claude/agents were not copied"
+  [ -e "$stage/claude/agents/x.md" ] || fail "good agent not staged"
+  assert_line "$STUB_LOG" agent=claude
+}
+
 test_opencode_agents_and_commands() {
   o=$HOME/.config/opencode
   mkdir -p "$o/agents" "$o/commands" "$HOME/.claude/commands"
