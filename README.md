@@ -73,6 +73,7 @@ Don't want any of this? Set `dotfiles = null;` in `user.nix`.
 ```sh
 nh darwin switch            # apply changes (from any directory)
 nh darwin switch --update   # also update flake.lock
+brew upgrade && mas upgrade # upgrade Homebrew and App Store apps (a switch only installs missing ones)
 nix flake check             # eval the config, shellcheck the scripts, run the tests
 nix fmt                     # format .nix files
 nh clean all --keep-since 7d   # free disk space now (also runs weekly)

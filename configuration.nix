@@ -180,7 +180,8 @@ in
     enable = true;
     onActivation = {
       autoUpdate = true; # Fetch the newest stable branch of Homebrew's git repo
-      upgrade = true; # Upgrade outdated casks, formulae, and App Store apps
+      # Not on switch: one failed app upgrade would stop it before dotfiles are linked. See README.
+      upgrade = false;
       # 'uninstall': remove formulae/casks/taps not listed in the generated Brewfile ('zap' also purges their data)
       cleanup = "uninstall";
     };
