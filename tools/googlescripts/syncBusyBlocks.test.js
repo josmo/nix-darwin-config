@@ -38,7 +38,12 @@ function run(calendars, reject = () => null, { now = new Date(), timeZone = 'UTC
     },
     Calendar: {
       Calendars: { get: () => ({ timeZone }) },
-      CalendarList: { list: () => ({ items: [{ id: PHONE, summary: 'Work (Phone View)' }] }) },
+      CalendarList: { list: () => ({
+        items: [
+          { id: 'coworker', summary: 'Work (Phone View)', accessRole: 'writer' },
+          { id: PHONE, summary: 'Work (Phone View)', accessRole: 'owner' }
+        ]
+      }) },
       Events: {
         list: (calId, { sharedExtendedProperty: tag }) => call('list', calId, {}, () => ({
           items: items(calId).filter(e => !tag || `managed_by=${e.extendedProperties?.shared?.managed_by}` === tag)
@@ -121,11 +126,13 @@ const tests = {
   },
 
   'a rate limit stops the phone view sync'() {
-    const cals = { primary: [event('a', 9, 10), event('b', 10, 11)] };
-    let calls = 0;
-    const { error } = run(cals, op => (op === 'insert' && ++calls ? 'Rate Limit Exceeded' : null));
-    assert.match(error.message, /Rate Limit Exceeded/);
-    assert.equal(calls, 4, 'only the first event is retried');
+    for (const message of ['Rate Limit Exceeded', 'Calendar usage limits exceeded.']) {
+      const cals = { primary: [event('a', 9, 10), event('b', 10, 11)] };
+      let calls = 0;
+      const { error } = run(cals, op => (op === 'insert' && ++calls ? message : null));
+      assert.equal(error.message, message);
+      assert.equal(calls, 4, 'only the first event is retried');
+    }
   }
 };
 

@@ -403,13 +403,14 @@ function mirrorDescription(item) {
 }
 
 /**
- * Finds the secondary Phone View calendar by name, or returns null if missing.
+ * Finds your own secondary Phone View calendar by name (not one a coworker shared), or
+ * returns null if missing.
  */
 function findPhoneViewCalendarId() {
   let pageToken = null;
   do {
     const list = withRetry(() => Calendar.CalendarList.list({ pageToken: pageToken }));
-    const match = list.items?.find(c => c.summary === CONFIG.PHONE_VIEW_CALENDAR_NAME);
+    const match = list.items?.find(c => c.summary === CONFIG.PHONE_VIEW_CALENDAR_NAME && c.accessRole === 'owner');
     if (match) return match.id;
     pageToken = list.nextPageToken;
   } while (pageToken);
@@ -576,6 +577,7 @@ function isRateLimit(err) {
   return msg.includes('too many calendars or calendar events') ||
     msg.includes('Service invoked too many times') ||
     msg.includes('Rate Limit Exceeded') ||
+    msg.includes('usage limits exceeded') || // Google's text for quotaExceeded
     msg.includes('quotaExceeded');
 }
 
