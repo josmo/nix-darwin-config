@@ -42,9 +42,14 @@ Don't want any of this? Set `dotfiles = null;` in `user.nix`.
 
 ## Fork it
 
-1. **Install Nix.** [Determinate Nix](https://determinate.systems/nix-installer/) is assumed:
+1. **Install Nix.** [Determinate Nix](https://docs.determinate.systems/) is assumed:
    `nix.enable = false` here because Determinate manages the Nix daemon. With upstream Nix,
-   remove that line.
+   remove that line. Use the
+   [macOS package](https://install.determinate.systems/determinate-pkg/stable/Universal), or:
+   ```sh
+   curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
+   ```
+   Then open a new terminal.
 2. **Install [Homebrew](https://brew.sh).** nix-darwin drives it but doesn't install it.
 3. **Fork and clone** to `/etc/nix-darwin` (the path `nh` is configured with):
    ```sh
