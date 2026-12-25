@@ -9,7 +9,7 @@ and a sandbox for coding agents.
 | Path | What it is |
 |------|------------|
 | `user.nix` | **Who and what machine.** User name, hostname, CPU, dotfiles repo. Edit this first when forking. |
-| `flake.nix` | Inputs (nixpkgs, nix-darwin) and outputs: the system config, `nix fmt`, and `nix flake check` (shellcheck, plus a test of `link-dotfiles.sh`). |
+| `flake.nix` | Inputs (nixpkgs, nix-darwin) and outputs: the system config, `nix fmt`, and `nix flake check` (shellcheck and the tests). |
 | `configuration.nix` | The system: nix packages, Homebrew taps/brews/casks, App Store apps, zsh, direnv, Touch ID sudo. |
 | `link-dotfiles.sh` | Run on every switch. Clones the dotfiles repo if missing, then links its dotfiles into `$HOME`. |
 | `sandbox/` | `sandbox` command: run Claude/OpenCode/Antigravity in a microVM with [smolbento](https://github.com/pelotech/smolbento). Optional. Take just the sandbox, the sandbox with this repo, or both with your dotfiles: see [sandbox/README.md](sandbox/README.md#install). |
@@ -25,9 +25,11 @@ Dotfiles live in their own repo (set in `user.nix`), not here. On every switch,
 2. Symlinks every **git-tracked** path under the repo's `home/` to the same path under `$HOME`
    (e.g. `home/.config/nvim/init.vim` → `~/.config/nvim/init.vim`). Untracked files and
    everything outside `home/` (README, CI config) are never linked.
+   A different real file already there is kept as `<name>.before-dotfiles-<timestamp>`.
 3. Copies instead of linking any `home/` path matching a glob in the repo's `.dotfiles-copy`
    (for tools that reject symlinks). The repo wins: copies are overwritten each switch.
-4. Removes symlinks whose target was `git rm`'d.
+4. Removes symlinks whose target was `git rm`'d, and copies too if their content is unchanged.
+5. Clones [Oh My Zsh](https://ohmyz.sh) and its fzf-tab-completion plugin if they aren't there.
 
 Then, if the dotfiles ship `.apm/apm.yml`, activation runs `apm install --global`, so APM
 changes deploy on switch and APM-written config the copies overwrote (e.g. opencode's `mcp`)
@@ -66,9 +68,9 @@ Don't want any of this? Set `dotfiles = null;` in `user.nix`.
 ```sh
 nh darwin switch            # apply changes (from any directory)
 nh darwin switch --update   # also update flake.lock
-nix flake check             # eval the config, shellcheck the scripts, test link-dotfiles.sh
+nix flake check             # eval the config, shellcheck the scripts, run the tests
 nix fmt                     # format .nix files
-nh clean all --keep-since 14d
+nh clean all --keep-since 7d   # free disk space now (also runs weekly)
 ```
 
 Commits use [Conventional Commits](https://www.conventionalcommits.org).

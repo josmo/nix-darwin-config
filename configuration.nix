@@ -31,7 +31,8 @@ in
   # Activation runs as root, so the script is run as the primary user. See link-dotfiles.sh.
   system.activationScripts.postActivation.text = pkgs.lib.optionalString (dotfiles != null) ''
     sudo --set-home --user=${user.username} -- env DOTFILES=${dotfiles} DOTFILES_REPO=${dotfilesRepo} DOTFILES_PUSH_URL=${dotfilesPushUrl} \
-      ${pkgs.bash}/bin/bash ${./link-dotfiles.sh}
+      ${pkgs.bash}/bin/bash ${./link-dotfiles.sh} \
+      || echo "warning: linking dotfiles failed; see the error above" >&2
 
     # Re-apply APM after linking: the copies overwrite APM-written config (opencode.json's mcp),
     # and apm.yml changes only deploy on install. Offline, it only warns.
@@ -164,6 +165,11 @@ in
     };
   };
 
+  # launchd only appends to the log: rotate it at 1 MB, keep 2 old ones (N: no process to signal).
+  environment.etc."newsyslog.d/nh-clean.conf".text = ''
+    /var/log/nh-clean.log 644 2 1000 * NJ
+  '';
+
   programs.zsh = {
     enable = true;
     enableAutosuggestions = true;
@@ -236,14 +242,11 @@ in
       "stats"
       "temurin@21"
       "transmission"
-      #"unity"
-      #"unity-hub"
       "visual-studio-code"
       "vlc"
       "zoom"
     ];
     masApps = {
-#      "Business" = 1588151344;
       "DiverLog Lite" = 540107482;
       "GarageBand" = 682658836;
       "iMovie" = 408981434;

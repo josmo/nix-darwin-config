@@ -27,9 +27,9 @@
           ./vpn
         ];
       };
-      formatter.${user.system} = pkgs.nixfmt;
+      formatter.${user.system} = pkgs.nixfmt-tree;
 
-      # $ nix flake check   Lints every shell script in the repo and tests link-dotfiles.sh.
+      # $ nix flake check   Lints every shell script in the repo and runs the tests.
       checks.${user.system} = {
         shellcheck = pkgs.runCommand "shellcheck" { } ''
           ${pkgs.shellcheck}/bin/shellcheck ${./link-dotfiles.sh} ${./sandbox/sandbox} ${./sandbox/tests/run.sh} ${./tests/link-dotfiles.sh} ${./vpn/ip-up}
@@ -37,6 +37,14 @@
         '';
         link-dotfiles = pkgs.runCommand "link-dotfiles-test" { nativeBuildInputs = [ pkgs.git ]; } ''
           bash ${./tests/link-dotfiles.sh} ${./link-dotfiles.sh}
+          touch $out
+        '';
+        sandbox = pkgs.runCommand "sandbox-test" { nativeBuildInputs = [ pkgs.git ]; } ''
+          bash ${./sandbox}/tests/run.sh
+          touch $out
+        '';
+        calendar = pkgs.runCommand "calendar-test" { nativeBuildInputs = [ pkgs.nodejs ]; } ''
+          node ${./tools/googlescripts/syncBusyBlocks.test.js} ${./tools/googlescripts/syncBusyBlocks.gs}
           touch $out
         '';
       };

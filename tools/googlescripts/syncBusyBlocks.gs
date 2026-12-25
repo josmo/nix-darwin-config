@@ -277,7 +277,21 @@ function syncPhoneViewMirror(workEvents, cleanStart, syncEnd, budget) {
     : [];
 
   const desiredMap = new Map(desiredMirrors.map(ev => [mirrorKey(ev), ev]));
-  let kept = 0, updated = 0, deleted = 0, created = 0;
+  const counts = { kept: 0, updated: 0, deleted: 0, created: 0 };
+  const errors = [];
+
+  // One event Google rejects must not keep the rest off the phone; a rate limit stops the run
+  const write = (count, logLine, fn) => {
+    try {
+      if (!tryWrite(budget, logLine, fn)) return false;
+      counts[count]++;
+    } catch (err) {
+      if (isRateLimit(err)) throw err;
+      Logger.log(`FAILED ${logLine}: ${err.message}`);
+      errors.push(err.message);
+    }
+    return true;
+  };
 
   // 1. Keep unchanged mirrors, update changed ones in place, delete the rest
   //    (source gone, duplicates, and legacy mirrors without a source ID)
@@ -286,32 +300,32 @@ function syncPhoneViewMirror(workEvents, cleanStart, syncEnd, budget) {
     const desired = desiredMap.get(srcId);
 
     if (!desired) {
-      if (!tryWrite(budget, `[DELETE MIRROR] ${describeEvent(ev)}`, () => Calendar.Events.remove(phoneCalId, ev.id))) break;
-      deleted++;
+      if (!write('deleted', `[DELETE MIRROR] ${describeEvent(ev)}`, () => Calendar.Events.remove(phoneCalId, ev.id))) break;
       continue;
     }
 
     if (mirrorSig(ev) === mirrorSig(desired)) {
-      kept++;
+      counts.kept++;
       if (CONFIG.DRY_RUN) {
         Logger.log(`[KEEP MIRROR]   ${describeEvent(ev)}`);
       }
     } else {
       // Full update (not patch) so stale fields can't linger, e.g. timed -> all-day
-      if (!tryWrite(budget, `[UPDATE MIRROR] ${describeEvent(desired)}`, () => Calendar.Events.update(desired, phoneCalId, ev.id))) break;
-      updated++;
+      if (!write('updated', `[UPDATE MIRROR] ${describeEvent(desired)}`, () => Calendar.Events.update(desired, phoneCalId, ev.id))) break;
     }
     desiredMap.delete(srcId);
   }
 
   // 2. Create whatever is still missing
   for (const ev of desiredMap.values()) {
-    if (!tryWrite(budget, `[CREATE MIRROR] ${describeEvent(ev)}`, () => Calendar.Events.insert(ev, phoneCalId))) break;
-    created++;
+    if (!write('created', `[CREATE MIRROR] ${describeEvent(ev)}`, () => Calendar.Events.insert(ev, phoneCalId))) break;
   }
 
   const modePrefix = CONFIG.DRY_RUN ? '[DRY RUN] ' : '';
-  Logger.log(`${modePrefix}MIRROR sync complete — Kept: ${kept}, Updated: ${updated}, Created: ${created}, Deleted: ${deleted}`);
+  Logger.log(`${modePrefix}MIRROR sync complete — Kept: ${counts.kept}, Updated: ${counts.updated}, Created: ${counts.created}, Deleted: ${counts.deleted}`);
+
+  // Fail the run at the end so Apps Script still reports it
+  if (errors.length) throw new Error(`${errors.length} phone view write(s) failed; first: ${errors[0]}`);
 }
 
 /**
@@ -322,6 +336,8 @@ function isRealWorkEvent(item, cutoff) {
   if (isManagedBusyItem(item)) return false;
   if (item.eventType === 'workingLocation') return false;
   if (selfResponse(item) === 'declined') return false;
+  // All-day events end at midnight in our time zone, not UTC, so compare dates
+  if (item.end.date) return item.end.date > Utilities.formatDate(cutoff, Session.getScriptTimeZone(), 'yyyy-MM-dd');
   return eventDate(item.end) > cutoff;
 }
 
@@ -349,6 +365,7 @@ function toMirrorEvent(item) {
     summary: item.summary || '(No title)',
     description: mirrorDescription(item),
     location: item.location || '',
+    visibility: item.visibility,
     start: item.start,
     end: item.end,
     reminders: { useDefault: false, overrides: [] } // Avoid double notifications on phone
@@ -540,15 +557,7 @@ function withRetry(fn, maxRetries = 4) {
     try {
       return fn();
     } catch (err) {
-      const msg = err.message || '';
-      const isRateLimit = (
-        msg.includes('too many calendars or calendar events') ||
-        msg.includes('Service invoked too many times') ||
-        msg.includes('Rate Limit Exceeded') ||
-        msg.includes('quotaExceeded')
-      );
-
-      if (!isRateLimit || attempt === maxRetries) {
+      if (!isRateLimit(err) || attempt === maxRetries) {
         throw err;
       }
 
@@ -557,6 +566,14 @@ function withRetry(fn, maxRetries = 4) {
       delayMs *= 2;
     }
   }
+}
+
+function isRateLimit(err) {
+  const msg = err.message || '';
+  return msg.includes('too many calendars or calendar events') ||
+    msg.includes('Service invoked too many times') ||
+    msg.includes('Rate Limit Exceeded') ||
+    msg.includes('quotaExceeded');
 }
 
 /**

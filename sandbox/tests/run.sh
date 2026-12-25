@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Tests for ../sandbox, with a stub `bento` that records its arguments, and for the agent-config
 # kit's startup step.
-# Run: bash sandbox/tests/run.sh   (no VM, network or Nix needed)
+# Run: bash sandbox/tests/run.sh   (no VM, network or Nix needed; also part of `nix flake check`)
 set -uo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd -P)
 root=$(dirname "$here")  # the sandbox/ folder, physical path (realpath gives the same)
 script=$root/sandbox
 # The env file and agent-config kit live in dotfiles; read before setup changes HOME.
-dot=${DOTFILES:?set DOTFILES to your dotfiles checkout}
+# Without DOTFILES (as in `nix flake check`) their tests are skipped.
+dot=${DOTFILES:-}
 ORIG_PATH=$PATH
 
 # A fresh HOME, XDG dirs, git config and git repo (the cwd), with the stub bento first on PATH.
@@ -290,10 +291,12 @@ test_kit_without_config() {
 }
 
 # --- runner ---
-passed=0 failed=0
+passed=0 failed=0 skipped=0
 for name in $(declare -F | awk '$3 ~ /^test_/ { print $3 }'); do
-  if (setup && "$name"); then echo "PASS $name"; passed=$((passed + 1))
+  if [ -z "$dot" ] && [[ $name == test_shared_file_* || $name == test_kit_* ]]; then
+    echo "SKIP $name (needs DOTFILES)"; skipped=$((skipped + 1))
+  elif (setup && "$name"); then echo "PASS $name"; passed=$((passed + 1))
   else echo "FAIL $name"; failed=$((failed + 1)); fi
 done
-echo "$passed passed, $failed failed"
+echo "$passed passed, $failed failed, $skipped skipped"
 [ "$failed" -eq 0 ]

@@ -249,8 +249,10 @@ Hooks and MCP servers aren't available in sandboxes.
 
 ```sh
 bash tests/run.sh   # the script against a stub bento: no VM, network or Nix
-                    # needs $DOTFILES: it also checks the env file and kit there
+                    # with $DOTFILES set, it also checks the env file and kit there
 ```
+
+`nix flake check` runs it too, without the dotfiles part.
 
 ## How it stays safe
 
