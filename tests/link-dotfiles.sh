@@ -72,6 +72,24 @@ link "after git rm of copies"
 [ ! -e "$HOME/.apm/old.yml" ] || fail "copy of a deleted file kept"
 [ -f "$HOME/.apm/edited.yml" ] || fail "changed copy removed"
 
+# A file that becomes a folder: its old link in $HOME now leads into the repo, so linking or
+# copying "over" the files in it would destroy them.
+echo file > "$DOTFILES/home/.thing"
+dotgit add -A
+dotgit commit -qm "add thing"
+link "with a file"
+dotgit rm -q home/.thing
+mkdir "$DOTFILES/home/.thing"
+echo linked > "$DOTFILES/home/.thing/a"
+echo copied > "$DOTFILES/home/.thing/b"
+echo ".thing/b" >> "$DOTFILES/.dotfiles-copy"
+dotgit add -A
+link "file became a folder"
+for f in a b; do
+  [ -f "$DOTFILES/home/.thing/$f" ] && [ ! -L "$DOTFILES/home/.thing/$f" ] || fail "repo file .thing/$f destroyed"
+  [ -s "$HOME/.thing/$f" ] || fail ".thing/$f not in HOME"
+done
+
 # New Mac: Oh My Zsh is cloned before the plugin inside it, both without the user's URL rewrites.
 rm -rf "$HOME/.oh-my-zsh"
 mkdir "$t/bin"

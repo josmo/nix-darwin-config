@@ -36,6 +36,8 @@ in_src ls-files | while read -r f; do
   # Deleted without `git rm`: skip it. -L: a tracked symlink counts even if its target is missing.
   [ -e "$src/$f" ] || [ -L "$src/$f" ] || continue
   mkdir -p "$HOME/$(dirname "$f")"
+  # A parent folder in $HOME links into the repo: this is the repo's own file, already in place.
+  if [ "$HOME/$f" -ef "$src/$f" ] && [ ! -L "$HOME/$f" ]; then continue; fi
   if is_copy "$f"; then
     rm -f "$HOME/$f"  # never cp through a leftover symlink into the repo
     cp "$src/$f" "$HOME/$f"
