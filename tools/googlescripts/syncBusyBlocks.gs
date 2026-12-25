@@ -155,7 +155,9 @@ function syncBusyBlocks() {
     // ========================================================================
     if (CONFIG.ENABLE_PHONE_VIEW_MIRROR) {
       Logger.log(`--- Step 2: Syncing Real Work Events to "${CONFIG.PHONE_VIEW_CALENDAR_NAME}" ---`);
-      const workEvents = primaryEvents.filter(item => isRealWorkEvent(item, keepFrom));
+      // The calendar's time zone, not the script's: it is the one you change when you travel
+      const timeZone = withRetry(() => Calendar.Calendars.get(CONFIG.TARGET_CALENDAR_ID)).timeZone;
+      const workEvents = primaryEvents.filter(item => isRealWorkEvent(item, keepFrom, timeZone));
       syncPhoneViewMirror(workEvents, cleanStart, syncEnd, budget);
     }
   });
@@ -332,12 +334,12 @@ function syncPhoneViewMirror(workEvents, cleanStart, syncEnd, budget) {
  * Real work events: not ended before `cutoff`, not our Busy blocks, not
  * working-location banners, and not declined.
  */
-function isRealWorkEvent(item, cutoff) {
+function isRealWorkEvent(item, cutoff, timeZone) {
   if (isManagedBusyItem(item)) return false;
   if (item.eventType === 'workingLocation') return false;
   if (selfResponse(item) === 'declined') return false;
-  // All-day events end at midnight in our time zone, not UTC, so compare dates
-  if (item.end.date) return item.end.date > Utilities.formatDate(cutoff, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  // All-day events end at midnight in the calendar's time zone, not UTC, so compare dates
+  if (item.end.date) return item.end.date > Utilities.formatDate(cutoff, timeZone, 'yyyy-MM-dd');
   return eventDate(item.end) > cutoff;
 }
 
@@ -365,7 +367,7 @@ function toMirrorEvent(item) {
     summary: item.summary || '(No title)',
     description: mirrorDescription(item),
     location: item.location || '',
-    visibility: item.visibility,
+    ...(item.visibility ? { visibility: item.visibility } : {}), // Google rejects an undefined field
     start: item.start,
     end: item.end,
     reminders: { useDefault: false, overrides: [] } // Avoid double notifications on phone
@@ -390,7 +392,8 @@ function mirrorDescription(item) {
   const meetUri = item.hangoutLink || item.conferenceData?.entryPoints?.find(e => e.entryPointType === 'video')?.uri;
   const attendees = (item.attendees || [])
     .filter(a => !a.resource) // Rooms already show up in location
-    .map(a => `• ${a.displayName ? `${a.displayName} <${a.email}>` : a.email}${a.organizer ? ' (organizer)' : ''}`);
+    .map(a => `• ${a.displayName ? `${a.displayName} <${a.email}>` : a.email}${a.organizer ? ' (organizer)' : ''}`)
+    .sort(); // Google's order can change between reads, which would look like an edit
 
   return [
     meetUri && !description.includes(meetUri) ? `Video Call: ${meetUri}` : '',

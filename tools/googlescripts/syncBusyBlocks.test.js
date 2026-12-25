@@ -17,6 +17,8 @@ function run(calendars, reject = () => null, { now = new Date(), timeZone = 'UTC
   const call = (op, calId, ev, apply) => {
     const message = reject(op, ev, calId);
     if (message) throw new Error(message);
+    // Apps Script sends undefined fields too, and Google answers Bad Request
+    if (Object.values(ev).includes(undefined)) throw new Error('Bad Request');
     if (op !== 'list') ops.push(`${op} ${calId} ${ev.summary}`);
     return apply();
   };
@@ -25,7 +27,7 @@ function run(calendars, reject = () => null, { now = new Date(), timeZone = 'UTC
     Date: class extends Date { constructor(...args) { super(...(args.length ? args : [now])); } },
     Logger: { log() {} },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
-    Session: { getScriptTimeZone: () => timeZone },
+    Session: { getScriptTimeZone: () => 'UTC' },
     Utilities: {
       sleep() {},
       formatDate: (d, tz, format) => (format === 'yyyy-MM-dd' ? d.toLocaleDateString('en-CA', { timeZone: tz }) : d.toISOString()),
@@ -35,6 +37,7 @@ function run(calendars, reject = () => null, { now = new Date(), timeZone = 'UTC
       Charset: {}
     },
     Calendar: {
+      Calendars: { get: () => ({ timeZone }) },
       CalendarList: { list: () => ({ items: [{ id: PHONE, summary: 'Work (Phone View)' }] }) },
       Events: {
         list: (calId, { sharedExtendedProperty: tag }) => call('list', calId, {}, () => ({
@@ -103,6 +106,18 @@ const tests = {
     const cals = { primary: [{ ...event('secret', 9, 10), visibility: 'private' }, event('open', 10, 11)] };
     run(cals);
     assert.deepEqual(cals[PHONE].map(e => e.visibility), ['private', undefined]);
+    cals.primary.forEach(e => { e.location = 'Room 1'; });
+    const { ops, error } = run(cals);
+    assert.ifError(error);
+    assert.deepEqual(ops, ['update phone secret', 'update phone open']);
+  },
+
+  'attendees in another order do not count as a change'() {
+    const attendees = [{ email: 'a@example.com' }, { email: 'b@example.com', displayName: 'B' }];
+    const cals = { primary: [{ ...event('a', 9, 10), attendees }] };
+    run(cals);
+    cals.primary[0].attendees = [...attendees].reverse();
+    assert.deepEqual(run(cals).ops, []);
   },
 
   'a rate limit stops the phone view sync'() {
