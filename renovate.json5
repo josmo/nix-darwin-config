@@ -1,0 +1,17 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['config:best-practices'],
+  // Forks are skipped by default; this repo is meant to be forked.
+  forkProcessing: 'enabled',
+  // Updates flake.lock weekly (:maintainLockFilesWeekly in best-practices).
+  nix: {
+    enabled: true,
+  },
+  packageRules: [
+    {
+      // Not flake.lock: its inputs are branches, which have no release date to wait on.
+      matchPackageNames: ['*'],
+      minimumReleaseAge: '7 days',
+    },
+  ],
+}

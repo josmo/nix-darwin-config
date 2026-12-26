@@ -29,10 +29,20 @@
       };
       formatter.${user.system} = pkgs.nixfmt-tree;
 
-      # $ nix flake check   Lints every shell script in the repo and runs the tests.
+      # $ nix flake check   Lints the shell scripts and workflows, and runs the tests.
       checks.${user.system} = {
         shellcheck = pkgs.runCommand "shellcheck" { } ''
           ${pkgs.shellcheck}/bin/shellcheck ${./link-dotfiles.sh} ${./sandbox/sandbox} ${./sandbox/tests/run.sh} ${./tests/link-dotfiles.sh} ${./vpn/ip-up}
+          touch $out
+        '';
+        workflows = pkgs.runCommand "workflows-lint" { } ''
+          ${pkgs.actionlint}/bin/actionlint ${./.github/workflows}/*.yml
+          ${pkgs.zizmor}/bin/zizmor --offline ${./.github/workflows}/*.yml
+          # zizmor wants a full SHA but not the version comment that says what it is.
+          if grep -n "uses:" ${./.github/workflows}/*.yml | grep -vE "@[0-9a-f]{40} # v[0-9]"; then
+            echo "pin actions as: owner/repo@<full SHA> # v1.2.3" >&2
+            exit 1
+          fi
           touch $out
         '';
         link-dotfiles = pkgs.runCommand "link-dotfiles-test" { nativeBuildInputs = [ pkgs.git ]; } ''

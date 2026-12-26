@@ -9,7 +9,8 @@ and a sandbox for coding agents.
 | Path | What it is |
 |------|------------|
 | `user.nix` | **Who and what machine.** User name, hostname, CPU, dotfiles repo. Edit this first when forking. |
-| `flake.nix` | Inputs (nixpkgs, nix-darwin) and outputs: the system config, `nix fmt`, and `nix flake check` (shellcheck and the tests). |
+| `flake.nix` | Inputs (nixpkgs, nix-darwin) and outputs: the system config, `nix fmt`, and `nix flake check` (linters and the tests). |
+| `.github/workflows/`, `renovate.json5` | CI: `nix flake check` on every PR and push to `main`. Update PRs from [Renovate](https://docs.renovatebot.com). |
 | `configuration.nix` | The system: nix packages, Homebrew taps/brews/casks, App Store apps, zsh, direnv, Touch ID sudo. |
 | `link-dotfiles.sh` | Run on every switch. Clones the dotfiles repo if missing, then links its dotfiles into `$HOME`. |
 | `sandbox/` | `sandbox` command: run Claude/OpenCode/Antigravity in a microVM with [smolbento](https://github.com/pelotech/smolbento). Optional. Take just the sandbox, the sandbox with this repo, or both with your dotfiles: see [sandbox/README.md](sandbox/README.md#install). |
@@ -68,13 +69,23 @@ Don't want any of this? Set `dotfiles = null;` in `user.nix`.
    sudo nix run nix-darwin -- switch --flake .
    ```
 
+8. **Turn on automation** (optional): GitHub turns off workflows in forks until you enable them in
+   the fork's Actions tab. For update PRs, install the
+   [Renovate app](https://github.com/apps/renovate) on the fork. Neither needs secrets.
+
+## Updates
+
+Renovate waits until a release is 7 days old before it opens a PR. `flake.lock` is the exception:
+it follows branches, which have no release date, so its weekly PR opens right away. Leave that one
+open for 7 days before you merge it. Nothing merges by itself.
+
 ## Day to day
 
 ```sh
 nh darwin switch            # apply changes (from any directory)
 nh darwin switch --update   # also update flake.lock
 brew upgrade && mas upgrade # upgrade Homebrew and App Store apps (a switch only installs missing ones)
-nix flake check             # eval the config, shellcheck the scripts, run the tests
+nix flake check             # eval the config, lint the scripts and workflows, run the tests
 nix fmt                     # format .nix files
 nh clean all --keep-since 7d   # free disk space now (also runs weekly)
 ```
