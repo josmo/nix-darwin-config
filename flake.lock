@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "fzf-tab-completion": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1785481312,
+        "narHash": "sha256-qxHvd91QOv4LATikWGaL4AqEM52volP8TCYXhpZKtsA=",
+        "owner": "lincheney",
+        "repo": "fzf-tab-completion",
+        "rev": "7014e0a7cd68fe3530e2f58c45740d17e98f05b8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lincheney",
+        "repo": "fzf-tab-completion",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -39,6 +55,7 @@
     },
     "root": {
       "inputs": {
+        "fzf-tab-completion": "fzf-tab-completion",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs"
       }

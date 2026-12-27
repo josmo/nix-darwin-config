@@ -5,11 +5,17 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nix-darwin.url = "github:nix-darwin/nix-darwin/master";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+    # Not in nixpkgs (zsh-fzf-tab is a different project).
+    fzf-tab-completion = {
+      url = "github:lincheney/fzf-tab-completion";
+      flake = false;
+    };
   };
 
   outputs =
     {
       self,
+      fzf-tab-completion,
       nix-darwin,
       nixpkgs,
     }:
@@ -20,7 +26,7 @@
     {
       # $ nh darwin switch   (or: sudo darwin-rebuild switch --flake .)
       darwinConfigurations.${user.hostname} = nix-darwin.lib.darwinSystem {
-        specialArgs = { inherit self user; };
+        specialArgs = { inherit self user fzf-tab-completion; };
         modules = [
           ./configuration.nix
           ./sandbox

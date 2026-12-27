@@ -30,7 +30,6 @@ Dotfiles live in their own repo (set in `user.nix`), not here. On every switch,
 3. Copies instead of linking any `home/` path matching a glob in the repo's `.dotfiles-copy`
    (for tools that reject symlinks). The repo wins: copies are overwritten each switch.
 4. Removes symlinks whose target was `git rm`'d, and copies too if their content is unchanged.
-5. Clones [Oh My Zsh](https://ohmyz.sh) and its fzf-tab-completion plugin if they aren't there.
 
 Then, if the dotfiles ship `.apm/apm.yml`, activation runs `apm install --global`, so APM
 changes deploy on switch and APM-written config the copies overwrote (e.g. opencode's `mcp`)

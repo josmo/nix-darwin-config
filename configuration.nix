@@ -1,5 +1,6 @@
 {
   config,
+  fzf-tab-completion,
   pkgs,
   self,
   user,
@@ -132,6 +133,9 @@ in
 
   environment.variables = {
     EDITOR = "nvim";
+    # .zshrc sources both.
+    ZSH = "${pkgs.oh-my-zsh}/share/oh-my-zsh";
+    FZF_TAB_COMPLETION = "${fzf-tab-completion}";
   }
   // pkgs.lib.optionalAttrs (dotfiles != null) { DOTFILES = dotfiles; };
 
@@ -174,6 +178,10 @@ in
     enable = true;
     enableAutosuggestions = true;
     enableSyntaxHighlighting = true;
+    # Oh My Zsh and .zshrc set up completion and the prompt.
+    enableGlobalCompInit = false;
+    enableBashCompletion = false;
+    promptInit = "";
   };
 
   homebrew = {

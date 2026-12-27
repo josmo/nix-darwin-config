@@ -12,8 +12,8 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 dotgit() { git -C "$DOTFILES" -c user.name=t -c user.email=t@example.invalid "$@"; }
 link() { bash "$script" || fail "$1: exit $?"; }
 
-# Oh My Zsh and the plugin exist, so nothing is cloned. There is no ~/.config.
-mkdir -p "$HOME/.oh-my-zsh/custom/plugins/fzf-tab-completion" "$DOTFILES/home/.claude/agents" "$DOTFILES/home/.apm"
+# There is no ~/.config.
+mkdir -p "$HOME" "$DOTFILES/home/.claude/agents" "$DOTFILES/home/.apm"
 echo rc > "$DOTFILES/home/.zshrc"
 echo a > "$DOTFILES/home/.claude/agents/a.md"
 echo b > "$DOTFILES/home/.claude/agents/b.md"
@@ -90,21 +90,4 @@ for f in a b; do
   [ -s "$HOME/.thing/$f" ] || fail ".thing/$f not in HOME"
 done
 
-# New Mac: Oh My Zsh is cloned before the plugin inside it, both without the user's URL rewrites.
-rm -rf "$HOME/.oh-my-zsh"
-mkdir "$t/bin"
-cat > "$t/bin/git" <<EOF
-#!$BASH
-if [ "\$1" = clone ]; then
-  echo "\$GIT_CONFIG_GLOBAL \${*: -1}" >> "$t/clones"
-  mkdir -p "\${*: -1}"
-else
-  exec "$(command -v git)" "\$@"
-fi
-EOF
-chmod +x "$t/bin/git"
-PATH=$t/bin:$PATH GIT_CONFIG_GLOBAL=$t/gitconfig link "new Mac"
-omz=$HOME/.oh-my-zsh
-[ "$(cat "$t/clones")" = "/dev/null $omz
-/dev/null $omz/custom/plugins/fzf-tab-completion" ] || fail "unexpected clones: $(cat "$t/clones")"
 echo "link-dotfiles: ok"

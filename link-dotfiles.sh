@@ -73,16 +73,3 @@ was_ours() {
     rm "$HOME/$f"
   fi
 done
-
-# .zshrc sources both; the plugin is not in nixpkgs (zsh-fzf-tab is a different project). Oh My Zsh
-# goes first: git only clones into a missing or empty folder. GIT_CONFIG_GLOBAL: as for the dotfiles.
-omz="$HOME/.oh-my-zsh"
-clone_missing() {
-  [ -d "$2" ] || GIT_CONFIG_GLOBAL=/dev/null git clone --depth 1 "$1" "$2" \
-    || echo "warning: could not clone $1" >&2
-}
-clone_missing https://github.com/ohmyzsh/ohmyzsh.git "$omz"
-# Not without Oh My Zsh: the plugin would create its folder, and later runs would skip it.
-if [ -d "$omz" ]; then
-  clone_missing https://github.com/lincheney/fzf-tab-completion.git "$omz/custom/plugins/fzf-tab-completion"
-fi
