@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   check:
-    # Apple silicon, like the default `system` in user.nix.
+    # Apple silicon, like `system` in flake.nix.
     runs-on: macos-latest
     timeout-minutes: 20
     steps:

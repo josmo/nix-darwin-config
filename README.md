@@ -1,6 +1,6 @@
 # nix-darwin-config
 
-A [nix-darwin](https://github.com/nix-darwin/nix-darwin) flake for a whole Mac: CLI tools
+A [nix-darwin](https://github.com/nix-darwin/nix-darwin) flake for a whole Apple silicon Mac: CLI tools
 from nixpkgs, apps from Homebrew and the App Store, dotfiles linked from a separate repo,
 and a sandbox for coding agents.
 
@@ -8,7 +8,7 @@ and a sandbox for coding agents.
 
 | Path | What it is |
 |------|------------|
-| `user.nix` | **Who and what machine.** User name, hostname, CPU, dotfiles repo. Edit this first when forking. |
+| `user.nix` | **Who and what machine.** User name, hostname, Homebrew cleanup, dotfiles repo. Edit this first when forking. |
 | `flake.nix` | Inputs (nixpkgs, nix-darwin) and outputs: the system config, `nix fmt`, and `nix flake check` (linters and the tests). |
 | `.github/workflows/`, `renovate.json5` | CI: `nix flake check` on every PR and push to `main`. Update PRs from [Renovate](https://docs.renovatebot.com). |
 | `configuration.nix` | The system: nix packages, Homebrew taps/brews/casks, App Store apps, zsh, direnv, Touch ID sudo. |
@@ -57,10 +57,10 @@ Don't want any of this? Set `dotfiles = null;` in `user.nix`.
    sudo chown -R "$(whoami)" /private/etc/nix-darwin
    ```
 4. **Edit `user.nix`:** `username` (`whoami`), `hostname` (`scutil --get LocalHostName`),
-   `system`, and your `dotfiles` repo (or `null`).
+   your `dotfiles` repo (or `null`), and `homebrewCleanup`. Set that to `"none"` for now:
+   `"uninstall"` removes every Homebrew package you have that `configuration.nix` doesn't list.
 5. **Trim `configuration.nix`** to the packages, casks and `masApps` you want. Sign in to the
-   App Store first or remove `masApps`. Note `cleanup = "uninstall"`: Homebrew packages *not*
-   listed get removed on switch.
+   App Store first or remove `masApps`.
 6. **Drop the sandbox** if you don't want it: remove `./sandbox` from `modules` in `flake.nix`.
 7. **First switch** (nh isn't installed yet):
    ```sh

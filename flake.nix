@@ -21,7 +21,8 @@
     }:
     let
       user = import ./user.nix;
-      pkgs = nixpkgs.legacyPackages.${user.system};
+      system = "aarch64-darwin"; # Apple silicon only
+      pkgs = nixpkgs.legacyPackages.${system};
     in
     {
       # $ nh darwin switch   (or: sudo darwin-rebuild switch --flake .)
@@ -33,10 +34,10 @@
           ./vpn
         ];
       };
-      formatter.${user.system} = pkgs.nixfmt-tree;
+      formatter.${system} = pkgs.nixfmt-tree;
 
       # $ nix flake check   Lints the shell scripts and workflows, and runs the tests.
-      checks.${user.system} = {
+      checks.${system} = {
         shellcheck = pkgs.runCommand "shellcheck" { } ''
           ${pkgs.shellcheck}/bin/shellcheck ${./link-dotfiles.sh} ${./sandbox/sandbox} ${./sandbox/tests/run.sh} ${./tests/link-dotfiles.sh} ${./vpn/ip-up}
           touch $out

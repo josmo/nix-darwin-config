@@ -6,8 +6,9 @@
   # Must match `scutil --get LocalHostName`; `darwin-rebuild` / `nh` pick the config by it.
   hostname = "Joachim-MacBook-Pro";
 
-  # "aarch64-darwin" for Apple silicon, "x86_64-darwin" for Intel.
-  system = "aarch64-darwin";
+  # What a switch does with Homebrew packages that configuration.nix doesn't list: "none" keeps
+  # them, "uninstall" removes them, "zap" also deletes their data. Forking? Start with "none".
+  homebrewCleanup = "uninstall";
 
   # GitHub repo holding your dotfiles (see README "Dotfiles"), cloned to `dir` under $HOME.
   # Set `dotfiles = null;` to skip dotfile management entirely.

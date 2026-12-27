@@ -190,8 +190,7 @@ in
       autoUpdate = true; # Fetch the newest stable branch of Homebrew's git repo
       # Not on switch: one failed app upgrade would stop it before dotfiles are linked. See README.
       upgrade = false;
-      # 'uninstall': remove formulae/casks/taps not listed in the generated Brewfile ('zap' also purges their data)
-      cleanup = "uninstall";
+      cleanup = user.homebrewCleanup;
     };
     taps = [ "gromgit/fuse" "hewigovens/tap" ];
     brews = [
@@ -284,5 +283,5 @@ in
   system.stateVersion = 6;
 
   # The platform the configuration will be used on.
-  nixpkgs.hostPlatform = user.system;
+  nixpkgs.hostPlatform = "aarch64-darwin";
 }
