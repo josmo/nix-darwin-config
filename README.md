@@ -11,7 +11,8 @@ and a sandbox for coding agents.
 | `user.nix` | **Who and what machine.** User name, hostname, Homebrew cleanup, dotfiles repo. Edit this first when forking. |
 | `flake.nix` | Inputs (nixpkgs, nix-darwin) and outputs: the system config, `nix fmt`, and `nix flake check` (linters and the tests). |
 | `.github/workflows/`, `renovate.json5` | CI: `nix flake check` on every PR and push to `main`. Update PRs from [Renovate](https://docs.renovatebot.com). |
-| `configuration.nix` | The system: nix packages, Homebrew taps/brews/casks, App Store apps, zsh, direnv, Touch ID sudo. |
+| `apps.nix` | What gets installed: nix packages, Homebrew taps/brews/casks, App Store apps. Trim this when forking. |
+| `configuration.nix` | The system: zsh, direnv, Homebrew settings, dotfiles linking, Touch ID sudo. |
 | `link-dotfiles.sh` | Run on every switch. Clones the dotfiles repo if missing, then links its dotfiles into `$HOME`. |
 | `sandbox/` | `sandbox` command: run Claude/OpenCode/Antigravity in a microVM with [smolbento](https://github.com/pelotech/smolbento). Optional. Take just the sandbox, the sandbox with this repo, or both with your dotfiles: see [sandbox/README.md](sandbox/README.md#install). |
 | `vpn/` | Split tunnel for macOS L2TP/PPP VPNs: on connect, routes the hosts listed in `~/.config/vpn-routes/<VPN name>` (one per line, kept out of git) through the VPN. Turn off "Send all traffic over VPN connection" for that VPN. |
@@ -56,19 +57,24 @@ Don't want any of this? Set `dotfiles = null;` in `user.nix`.
    sudo git clone https://github.com/<you>/nix-darwin-config /etc/nix-darwin
    sudo chown -R "$(whoami)" /private/etc/nix-darwin
    ```
-4. **Edit `user.nix`:** `username` (`whoami`), `hostname` (`scutil --get LocalHostName`),
-   your `dotfiles` repo (or `null`), and `homebrewCleanup`. Set that to `"none"` for now:
-   `"uninstall"` removes every Homebrew package you have that `configuration.nix` doesn't list.
-5. **Trim `configuration.nix`** to the packages, casks and `masApps` you want. Sign in to the
-   App Store first or remove `masApps`.
+4. **Edit `user.nix`:** `username` (`whoami`) and `hostname` (`scutil --get LocalHostName`).
+   For the first switch, also set:
+   - `dotfiles = null;`, or you get my dotfiles, with my git name, email and signing key.
+   - `homebrewCleanup = "none";`, because `"uninstall"` removes every Homebrew package you have
+     that `apps.nix` doesn't list.
+5. **Trim `apps.nix`** to a few packages and casks you know you want; add more once it works.
+   Sign in to the App Store first or remove `masApps`.
 6. **Drop the sandbox** if you don't want it: remove `./sandbox` from `modules` in `flake.nix`.
 7. **First switch** (nh isn't installed yet):
    ```sh
    cd /etc/nix-darwin
    sudo nix run nix-darwin -- switch --flake .
    ```
-
-8. **Turn on automation** (optional): GitHub turns off workflows in forks until you enable them in
+   Then open a new terminal.
+8. **Add your dotfiles** (optional): make your own repo (see [Dotfiles](#dotfiles)), or fork
+   [mine](https://github.com/josmo/dotfiles) and follow its "Make it yours" section. Then set
+   `dotfiles` in `user.nix` to that repo and run `nh darwin switch`.
+9. **Turn on automation** (optional): GitHub turns off workflows in forks until you enable them in
    the fork's Actions tab. For update PRs, install the
    [Renovate app](https://github.com/apps/renovate) on the fork. Neither needs secrets.
 

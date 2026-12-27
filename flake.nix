@@ -30,6 +30,7 @@
         specialArgs = { inherit self user fzf-tab-completion; };
         modules = [
           ./configuration.nix
+          ./apps.nix
           ./sandbox
           ./vpn
         ];
