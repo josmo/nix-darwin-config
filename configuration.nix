@@ -178,7 +178,9 @@ in
     enable = true;
     enableAutosuggestions = true;
     enableSyntaxHighlighting = true;
-    # Oh My Zsh and .zshrc set up completion and the prompt.
+  }
+  # Oh My Zsh and .zshrc set up completion and the prompt.
+  // pkgs.lib.optionalAttrs (dotfiles != null) {
     enableGlobalCompInit = false;
     enableBashCompletion = false;
     promptInit = "";
